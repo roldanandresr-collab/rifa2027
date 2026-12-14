@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa de fin de año</title>
+<meta name="claude:search" content="Tómbola digital para sortear regalos de fin de año entre los asistentes, por unidad y por equipo. Muestra un nombre que gira hasta revelar al ganador y su regalo, lleva el inventario de regalos y el registro de ganadores. Parecida a una rifa o sorteo navideño con bombo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#a3161f;--red2:light-dark(#7d0f17,#5c0a10);--gold:#f4c44e;--bg:light-dark(#fff,#140607);--ink:light-dark(#1c1012,#f6ecec);--mute:light-dark(#6d5a5c,#bfa9ab);--line:light-dark(#ecdfe0,#3a2426);--card:light-dark(#fbf5f5,#1f0e10);--ok:light-dark(#1d7a46,#5fd393)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;padding:0 18px;cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select,input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--red);color:#fff8ef}
+#top .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+#top h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+#top .sub{color:#ffd9d3;margin:6px 0 0}
+#pools{display:flex;gap:6px;background:var(--red2);padding:5px;border-radius:14px;flex-wrap:wrap}
+#pools button{background:transparent;color:#ffe9e4;font-weight:600}
+#pools button[aria-pressed=true]{background:var(--gold);color:#3a0a0e}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.drum{position:relative;background:radial-gradient(120% 90% at 30% 10%,#c8222c,#6e0c13);border-radius:24px;padding:clamp(20px,4vw,40px);min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.drum::before,.drum::after{content:"";position:absolute;pointer-events:none;border-radius:50%;border:2px dashed rgba(244,196,78,.35)}
+.drum::before{width:520px;height:520px;left:-160px;top:-260px}
+.drum::after{width:380px;height:380px;right:-170px;bottom:-200px}
+.tag{font-size:14px;color:#ffd9d3;position:relative}
+#name{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(30px,5.4vw,58px);line-height:1.05;margin:10px 0;position:relative;overflow-wrap:anywhere}
+#name.spin{color:#ffe7a6;opacity:.85}
+#meta{color:#ffd9d3;position:relative;min-height:1.5em}
+#prize{position:relative;margin-top:16px;display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#3a0a0e;font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(20px,3vw,28px);padding:10px 20px;border-radius:999px}
+#prize[hidden]{display:none}
+#prize svg{width:28px;height:28px}
+#acts{position:relative;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+#acts[hidden]{display:none}
+.ok{background:#fff;color:#7d0f17}
+.no{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.ctl{background:var(--red2);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.ctl label{font-size:14px;color:#ffd9d3;display:block;margin-bottom:6px}
+.ctl select{background:#fff8ef;color:#2a0b0e;border:0}
+#go{background:var(--gold);color:#3a0a0e;font-family:Outfit,sans-serif;font-size:22px;font-weight:800;min-height:64px;border-radius:14px}
+#go:disabled{opacity:.45;cursor:not-allowed}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.nums b{display:block;font-family:Outfit,sans-serif;font-size:30px;color:var(--gold);line-height:1.1}
+.nums span{font-size:13px;color:#ffd9d3}
+#save{font-size:13px;color:#ffd9d3;margin:0}
+</style>
+<section class="band" id="top"><div class="wrap">
+ <div class="bar">
+  <div><h1>Rifa de fin de año</h1><p class="sub">Despedida de Productividad · 14 de diciembre</p></div>
+  <div id="pools" role="group" aria-label="Unidad"></div>
+ </div>
+ <div class="stage">
+  <div class="drum" aria-live="polite">
+   <div class="tag" id="tag">Listos para rifar</div>
+   <div id="name">¿Quién se lo lleva?</div>
+   <div id="meta">Elige el equipo y el regalo, y presiona Rifar</div>
+   <div id="prize" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-1.5-3-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4.5-2-6 1"/></svg><span id="pname"></span></div>
+   <div id="acts" hidden><button class="ok" id="yes">Entregado</button><button class="no" id="away">No está · rifar otra vez</button></div>
+  </div>
+  <div class="ctl">
+   <div><label for="team">Equipo</label><select id="team"></select></div>
+   <div><label for="gift">Regalo</label><select id="gift"></select></div>
+   <button id="go">Rifar</button>
+   <div class="nums"><div><b id="nLeft">0</b><span>regalos por entregar</span></div><div><b id="nDone">0</b><span>entregados</span></div><div><b id="nPeople">0</b><span>participan aún</span></div></div>
+   <p id="save">Los resultados se guardan en este navegador.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .t{background:var(--card);border-radius:6px;height:14px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--red);border-radius:6px}
+.row .t i.full{background:var(--ok)}
+.row .n{text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.row.zero{color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="band"><div class="wrap grid2">
+ <div><h2>Regalos disponibles</h2><div id="stock"></div><p class="note" id="stockNote"></p></div>
+ <div><h2>Avance por equipo</h2><div id="teams"></div><p class="note">En Productividad cada equipo tiene un cupo fijo; en Agencias el cupo se reparte según cuántas personas participan. Al elegir un equipo, la rifa se hace solo entre sus integrantes; en la rifa general solo entran equipos con cupo pendiente.</p></div>
+</div></section>
+
+<style>
+#res{width:100%;border-collapse:collapse;font-size:15px}
+#res th{text-align:start;font-size:14px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--line);padding:8px 6px}
+#res td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+#res td:last-child{text-align:end;width:1%}
+#res .x{min-height:36px;padding:0 10px;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.empty{color:var(--mute);padding:20px 0}
+</style>
+<section class="band" style="background:var(--card)"><div class="wrap">
+ <h2>Ganadores</h2>
+ <div class="tools"><button class="ghost" id="copy">Copiar lista</button><button class="ghost" id="dl" hidden>Descargar CSV</button><button class="ghost" id="reset">Reiniciar rifa</button></div>
+ <div class="scroll"><table id="res"><thead><tr><th>#</th><th>Nombre</th><th>Equipo</th><th>Regalo</th><th></th></tr></thead><tbody id="resb"></tbody></table></div>
+ <div class="empty" id="resEmpty">Todavía no hay ganadores en esta unidad.</div>
+</div></section>
+
+<style>
+#plist{columns:3 260px;column-gap:28px;font-size:15px;margin-top:12px}
+#plist h3{font-size:17px;margin:14px 0 6px;break-after:avoid}
+#plist label{display:flex;gap:8px;align-items:center;padding:4px 0;break-inside:avoid;cursor:pointer}
+#plist input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+#plist .won{color:var(--mute);text-decoration:line-through}
+#plist small{color:var(--mute)}
+.dlg{position:fixed;inset:0;background:rgba(20,4,6,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg div{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;max-width:420px}
+.dlg p{margin:0 0 16px}
+.dlg .b{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.danger{background:var(--red);color:#fff}
+</style>
+<section class="band"><div class="wrap">
+ <h2>Participantes</h2>
+ <p class="note" style="margin-top:0">Entran a la rifa quienes confirmaron asistencia o no respondieron la encuesta. Desmarca a quien no esté en el evento; marca a quien dijo que no iba pero llegó. La Gerencia no participa en la rifa.</p>
+ <div style="max-width:420px;margin-top:12px"><input id="q" type="search" placeholder="Buscar persona" aria-label="Buscar persona"></div>
+ <div id="plist"></div>
+</div></section>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><p id="dlgT"></p><div class="b"><button class="ghost" id="dlgNo">Cancelar</button><button class="danger" id="dlgYes">Sí, reiniciar</button></div></div></div>
+<script id="data" type="application/json">{"gifts": ["Olla arrocera", "Cafetera", "Jarra hervidora", "Licuadora 4 velocidades", "Plancha a vapor", "Sanduchera", "Olla a presión", "Asador de carbón", "Vajilla 16 piezas", "Sartén wok", "Batería 5 piezas"], "pools": [{"id": "prod", "name": "Productividad / Desarrollo Empresarial", "short": "Productividad", "stock": [5, 5, 4, 5, 4, 4, 5, 5, 5, 5, 5]}, {"id": "agen", "name": "Agencias (Empleo)", "short": "Agencias", "stock": [6, 6, 5, 6, 5, 5, 4, 4, 6, 4, 6]}], "people": [["Adriana Del Pilar Tautiva Pulido", "Empleo", "v"], ["Adriana Yamile Huertas Martinez", "Empleo", "v"], ["Alejandra Arias Herrera", "Empleo", "v"], ["Alex Marino", "Empleo", "v"], ["Alexandra Buitrago", "Empleo", "v"], ["Alexandra Lugo", "Empleo", "v"], ["Alvaro Orduz Zarate", "Empleo", "v"], ["Ana Maria Giraldo Tibavija", "Empleo", "v"], ["Ana Maria Paez Cepeda", "Empleo", "v"], ["Andrea Carolina Gonzalez Sayer", "Empleo", "n"], ["Andrea Castro Caldas", "Empleo", "v"], ["Andrea Del Pilar Mendez Uscategui", "Empleo", "v"], ["Andrés Felipe Mendoza Soto", "Empleo", "v"], ["Andrés Mauricio Roldán Restrepo", "Empleo", "v"], ["Angee Camila Perez Ruiz", "Empleo", "v"], ["Angela Milena Gonzalez Cortes", "Empleo", "v"], ["Angi Paola Moreno Saavedra", "Empleo", "v"], ["Angie Carolina Rojas Muñoz", "Empleo", "v"], ["Angie Mileidy Jimenez Peñuela", "Empleo", "v"], ["Angie Valentina Cañon Moreno", "Empleo", "v"], ["Aura Jamile Ramirez Moyano", "Empleo", "v"], ["Betsy Alejandra Fique", "Empleo", "v"], ["Brayan Santiago Roa Suarez", "Empleo", "v"], ["Camilo Diaz Fiquitiva", "Empleo", "v"], ["Carlos Alberto Gutierrez Rodriguez", "Empleo", "v"], ["Carlos Alexis Leon Gomez", "Empleo", "v"], ["Carlos Andres Perez Holguin", "Empleo", "v"], ["Carolain Dayana Osorio Velasco", "Empleo", "v"], ["Carolina Garcia Ortegon", "Empleo", "v"], ["Carolina Mora Garcia", "Empleo", "v"], ["Carolina Moreno Giraldo", "Empleo", "v"], ["Catalina Rubio Cruz", "Empleo", "v"], ["Catalina Villar Rojas", "Empleo", "v"], ["Cesar Augusto Monroy Baron", "Empleo", "v"], ["Claudia Angelica Valencia Lizarazo", "Empleo", "v"], ["Claudia Fernanda Lara Gamba", "Empleo", "v"], ["Claudia Patricia Guevara Navarro", "Empleo", "v"], ["Cristerly Perdomo Delgado", "Empleo", "v"], ["Cristhian Fernando Delgado Hortua", "Empleo", "v"], ["Daneyi Sanchez Bello", "Empleo", "v"], ["Daniel Ricardo Montiel Torres", "Empleo", "v"], ["Daniela Alejandra Zarate Vanegas", "Empleo", "v"], ["Daniela Granados Garcia", "Empleo", "v"], ["Danna Valentina Vela", "Empleo", "v"], ["Darwin Ricardo Gallego Sierra", "Empleo", "v"], ["David Mauricio Gonzalez Ramirez", "Empleo", "v"], ["David Yasin Arias De Avila", "Empleo", "v"], ["Dayana Paloma", "Empleo", "v"], ["Dayana Patricia Martinez Taborda", "Empleo", "v"], ["Dayana Samara Molina Galindo", "Empleo", "v"], ["Dayana Tovar Buritica", "Empleo", "v"], ["Diana Brigitte Bustos Morales", "Empleo", "v"], ["Diana Carolina Arias Herrera", "Empleo", "v"], ["Diana Carolina Mosquera Luque", "Empleo", "v"], ["Diana Lorena Beltran Preciado", "Empleo", "v"], ["Diana Nillyreth Bohorquez Muñoz", "Empleo", "n"], ["Diana Patricia Bocanegra Gonzalez", "Empleo", "v"], ["Diego Alejandro Parra Pindo", "Empleo", "v"], ["Edna Valentina Duque Saavedra", "Empleo", "v"], ["Edwin Yahyr Castiblanco Gomez", "Empleo", "v"], ["Efrain Uriel Sandoval Caicedo", "Empleo", "v"], ["Elieth Maria Posada Ariza", "Empleo", "n"], ["Elvis Alexander Olaya Guerrero", "Empleo", "v"], ["Emma Patricia Herreño Gonzalez", "Empleo", "v"], ["Erika Hasbleydy Lozano Alonso", "Empleo", "v"], ["Erika Julieth Cristancho Pérez", "Empleo", "v"], ["Erika Leal Hernandez", "Empleo", "v"], ["Erika Mylene Estupiñan Rodriguez", "Empleo", "v"], ["Fabian Alejandro Cuña Quintero", "Empleo", "v"], ["Ferney David Pérez Torres", "Empleo", "v"], ["Freddy Yair Osorio Oyola", "Empleo", "v"], ["Gabriela Alejandra Milanes Sierra", "Empleo", "v"], ["Gilma Alejandra Lopez Ricaurte", "Empleo", "v"], ["Ginna Paola Quiroga Espinosa", "Empleo", "v"], ["Gissel Viviana Mayorga Beltran", "Empleo", "n"], ["Heiberth Francisco Muñoz Alvarez", "Empleo", "v"], ["Hellen Natalia Bolaños", "Empleo", "v"], ["Heyner Giovanny Narvaez Pancha", "Empleo", "v"], ["Iliana Margarita Davila Aguilera", "Empleo", "v"], ["Ingrid Lizeth Carrillo Beltran", "Empleo", "v"], ["Ingrith Tatiana Ballen Ordoñez", "Empleo", "v"], ["Isabel Del Carmen Avellaneda Patiño", "Empleo", "v"], ["Jazmin Liliana Forero Cajamarca", "Empleo", "v"], ["Jefferson Andres Nieto Perez", "Empleo", "v"], ["Jeimy Marcela Mora Urrego", "Empleo", "v"], ["Jeisson David Jimenez Rodriguez", "Empleo", "v"], ["Jenny Alejandra Benavides Sanchez", "Empleo", "n"], ["Jenny Carolina Palomino Huertas", "Empleo", "v"], ["Jenny Del Pilar Jimenez Gomez", "Empleo", "v"], ["Jenny Elvira Medina Gomez", "Empleo", "v"], ["Jenny Natalia Cogollos Blanco", "Empleo", "v"], ["Jerson David Varela Rodriguez", "Empleo", "v"], ["Jhoanna Alexandra Mendez", "Empleo", "v"], ["Jhonattan Rodolfo Cardenas Rodriguez", "Empleo", "v"], ["Joan Rocha", "Empleo", "v"], ["Johana Lorena Valencia Bolivar", "Empleo", "v"], ["Jonathan Camilo Tobaría Rodríguez", "Empleo", "v"], ["Jony Edilberto Chisaba Rojas", "Empleo", "v"], ["Jose Luis Gamez Torres", "Empleo", "v"], ["Juan Camilo Rincón Ramón", "Empleo", "v"], ["Jully Andrea Galindo Fonseca", "Empleo", "v"], ["Karen Liceth Pesca Martinez", "Empleo", "v"], ["Karen Yineth Ariza Puentes", "Empleo", "v"], ["Karol Viviana Hernandez Lopez", "Empleo", "v"], ["Kellys Lisney Menjura Perez", "Empleo", "v"], ["Lady Johanna Duarte Bejarano", "Empleo", "v"], ["Laura Camila Cruz Barrera", "Empleo", "v"], ["Laura Carolina Calderon Casas", "Empleo", "n"], ["Leidy Johana Cortes Arevalo", "Empleo", "v"], ["Leidy Johana Montoya Toro", "Empleo", "v"], ["Leidy Johanna Nino Sanchez", "Empleo", "v"], ["Leidy Tatiana Rubio Ajiaco", "Empleo", "v"], ["Lesly Acevedo", "Empleo", "v"], ["Leydi Johanna Pedraza Gutierrez", "Empleo", "v"], ["Lili Carmenza Cortes Canacue", "Empleo", "v"], ["Liliana Marcela Guevara Rojas", "Empleo", "v"], ["Lina Julieth Barrera Peña", "Empleo", "v"], ["Lina Maria Dominguez Linares", "Empleo", "v"], ["Lina Osorio Chiribi", "Empleo", "v"], ["Lina Paola Robayo Lobo", "Empleo", "n"], ["Liz Leídy Lopez Espitia", "Empleo", "v"], ["Luis Alejandro Diaz Cardenas", "Empleo", "v"], ["Luis Andres Moncada Gomez", "Empleo", "v"], ["Luis Carlos Gaitan Osorio", "Empleo", "v"], ["Luis Eduardo Sanchez Burgos", "Empleo", "v"], ["Luis Ernesto Riaño Urbina", "Empleo", "v"], ["Luisa Fernanda Ballesteros Rodriguez", "Empleo", "v"], ["Luz Adriana Inafante Valencia", "Empleo", "v"], ["Luz Andrea Paredes Rodriguez", "Empleo", "v"], ["Luz Angela Carrasco", "Empleo", "v"], ["Luz Carime Linares Osorio", "Empleo", "v"], ["Lyda Rosa Cely Reatiga", "Empleo", "v"], ["Magda Gisella Sanchez", "Empleo", "v"], ["Maria Alejandra Moreno Pedraza", "Empleo", "v"], ["Maria Angel Parra Martinez", "Empleo", "v"], ["Maria Angelica Garavito Rosas", "Empleo", "n"], ["Maria Angelica Gutierrez Palma", "Empleo", "v"], ["Maria Angelica Sanchez Martinez", "Empleo", "v"], ["Maria Camila Copete Lozano", "Empleo", "v"], ["Maria Lorena Munevar Avendaño", "Empleo", "v"], ["Maria Paula Chavez Orjuela", "Empleo", "n"], ["Maribel Guiza Silva", "Empleo", "v"], ["Marisol Rivas Gonzalez", "Empleo", "v"], ["Martha Milena Gomez Vasquez", "Empleo", "v"], ["Mayerly Lombana Arias", "Empleo", "v"], ["Monica Reyes", "Empleo", "v"], ["Natali Trujillo Escobar", "Empleo", "v"], ["Natalia Martinez Colmenares", "Empleo", "n"], ["Nathali Johanna Paez Vanegas", "Empleo", "v"], ["Nathalia Andrea Mengual Colmenares", "Empleo", "v"], ["Nellers Samantha Aguilar Paipilla", "Empleo", "v"], ["Nelson Yobany Guerrero Bermudez", "Empleo", "v"], ["Niyireth Paola Naranjo Buitrago", "Empleo", "v"], ["Nohemy Gutierrez Polo", "Empleo", "v"], ["Nora Elci Solano Benavides", "Empleo", "v"], ["Nubia Alejandra Numpaque Franco", "Empleo", "v"], ["Olga Lucia Urueña", "Empleo", "v"], ["Oscar Eduardo Vega Chaves", "Empleo", "v"], ["Paula Andrea Rodriguez Barrantes", "Empleo", "v"], ["Paula Andrea Rodriguez Buitrago", "Empleo", "v"], ["Paula Tatiana Molina Guerrero", "Empleo", "v"], ["Paula Yadira Fresneda Sandoval", "Empleo", "n"], ["Richard Montañez Caldas", "Empleo", "v"], ["Rosa Milena Pinilla Aldana", "Empleo", "n"], ["Ruby Alejandra Bello Parra", "Empleo", "v"], ["Rut Sarid Rodriguez Villamil", "Empleo", "v"], ["Sandra Liliana Rodriguez Torres", "Empleo", "v"], ["Sandra Patricia Montealegre Latorre", "Empleo", "v"], ["Sandra Pilar Mojica", "Empleo", "v"], ["Sandra Viviana Arias Calvo", "Empleo", "v"], ["Sergio Daniel Garcia Donado", "Empleo", "n"], ["Sheyla Margarita Fontalvo Duran", "Empleo", "v"], ["Sofia Gomez Ruiz", "Empleo", "v"], ["Steven Alejandro Arevalo Benitez", "Empleo", "v"], ["Susana Bermejo Ramirez", "Empleo", "v"], ["Susana Giraldo Ayala", "Empleo", "v"], ["Tatiana Bonilla Bonilla", "Empleo", "n"], ["Vannesa Katerine Niño Garavito", "Empleo", "v"], ["Vivian Lorena Upegui Castaño", "Empleo", "v"], ["Wendy Catherine Rodriguez Castillo", "Empleo", "v"], ["Wilson Camilo Rodriguez Guerra", "Empleo", "n"], ["Yennifer Alexandra Ruiz", "Empleo", "v"], ["Yerlis Paola Feria De La Cruz", "Empleo", "v"], ["Yesica Natalia Lemos Lemos", "Empleo", "v"], ["Yudi Acosta Betancourth", "Empleo", "v"], ["Yuli Catalina Villalobos Jimenez", "Empleo", "v"], ["Yuli Mancipe Rodriguez", "Empleo", "v"], ["Arias Palacios Luis Herman", "Formación", "v"], ["Avellaneda Quintero Maria Fernanda", "Formación", "v"], ["Benitez Guerrero Leidy Nataly", "Formación", "v"], ["Cabrera Villamarin Kelly Johanna", "Formación", "v"], ["Diaz Rozo Caren Andrea", "Formación", "v"], ["Fernandez Nope Jorge Armando", "Formación", "v"], ["Garcia Preciado Maria Paula", "Formación", "v"], ["Gomez Angarita Leidy Yurani", "Formación", "v"], ["Gomez Beltran Karen Alexandra", "Formación", "v"], ["Lozano Palacios Albleydis", "Formación", "v"], ["Nova Motavita Leydy Johana", "Formación", "v"], ["Paez Ballesteros Yenni Paola", "Formación", "v"], ["Pataquiva Velasquez Sonia Milena", "Formación", "v"], ["Ramos Ulloa Oscar Felipe", "Formación", "v"], ["Sandy Yulieth Gomez Cardenas", "Formación", "v"], ["Soto Yanquen Juan Esteban", "Formación", "v"], ["Andrea Eliana Guzmán Amórtegui", "Desarrollo Empresarial", "v"], ["Carlos Andres Alonso Morales", "Desarrollo Empresarial", "v"], ["Cristian Camilo Ortiz Cruz", "Desarrollo Empresarial", "v"], ["Danna Karolina Rodríguez Peña", "Desarrollo Empresarial", "v"], ["Dayann Marcela Paez Moreno", "Desarrollo Empresarial", "v"], ["Johan Sebastián Naranjo Patarroyo", "Desarrollo Empresarial", "v"], ["Julian Mateo Castiblanco Escobar", "Desarrollo Empresarial", "v"], ["Luis Eduardo Ortega Riascos", "Desarrollo Empresarial", "v"], ["Marcela Torres Manrique", "Desarrollo Empresarial", "v"], ["Milton Forero", "Desarrollo Empresarial", "v"], ["Natalia Valencia Marín", "Desarrollo Empresarial", "v"], ["Paola Andrea Hernández Sampayo", "Desarrollo Empresarial", "v"], ["Paula Andrea Vargas Ccuadrado", "Desarrollo Empresarial", "v"], ["Valentina Zúñiga Paipa", "Desarrollo Empresarial", "v"], ["Andrés Camilo Herrera Oyola", "OPC", "v"], ["Cristian David Vásquez Moreno", "OPC", "n"], ["Daniel Felipe Diaz Ducuara", "OPC", "v"], ["Juan Sebastián Quimbaya Javela", "OPC", "v"], ["Juliana Aguilar", "OPC", "v"], ["Laura Alejandra Buitrago", "OPC", "v"], ["Lina Alejandra Zarama Valdés", "OPC", "v"], ["María Alejandra González Arenas", "OPC", "v"], ["Carlos Roldán", "Gerencia", "v"], ["Ciro González", "Gerencia", "p"], ["Claudia Camacho", "Gerencia", "p"], ["Helen Orjuela", "Gerencia", "v"], ["Luz Adriana", "Gerencia", "p"], ["Stephanie Gnecco González", "Gerencia", "v"], ["Bernardo Brigard", "Equipo de Bernardo", "v"], ["Daniela Sierra Rodríguez", "Equipo de Bernardo", "v"], ["Ingrid Camila Vera Rojas", "Equipo de Bernardo", "v"], ["María Paula Zuluaga", "Equipo de Bernardo", "v"], ["Andrea Abril Cuervo", "Portafolio", "v"], ["Daniela Patel", "Portafolio", "v"], ["Zully Tatiana Gazabón", "Portafolio", "v"], ["Angie Paola Umbarila Panqueba", "Financiero", "v"], ["Edgar Flores", "Financiero", "p"], ["Jhon García", "Financiero", "v"], ["Claudia Cabrera", "Recursos Humanos", "p"], ["Gloria Escobar Pérez", "Recursos Humanos", "v"], ["Camila Sandoval", "Gestión Documental", "v"], ["Diana Carolina Galindo Cardona", "Gestión Documental", "v"], ["Nelly Córdoba", "Gestión Documental", "v"], ["Yuris Yulieth Argumedo Solano", "Gestión Documental", "v"], ["Natalia Granados", "Compras", "v"], ["Nataly Díaz", "Compras", "v"], ["Ricardo Castañeda", "Compras", "p"], ["Yineth Barrera Mendivelso", "Compras", "v"], ["Andrea Paola Camelo Roa", "Otros", "v"]]}</script>
+<script id="state" type="application/json">{"v":1,"wins":[],"in":{}}</script>
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const D=JSON.parse(document.getElementById('data').textContent);
+let S=JSON.parse(document.getElementById('state').textContent);
+const KEY='rifa-fin-2026-v1';
+try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L&&L.ts>(S.ts||0))S=L}catch(e){}
+S.wins=S.wins||[];S.in=S.in||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=D.people.map((r,i)=>({i,n:r[0],t:r[1],s:r[2],pool:r[1]==='Empleo'?'agen':'prod'}));
+let pool='prod',pending=null,busy=false,art=null,dl=null,timer=null;
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const OUT=['Gerencia'];
+const FIX={prod:{'Formación':16,'Desarrollo Empresarial':14,'OPC':7,'Equipo de Bernardo':4,'Otros':1,'Gestión Documental':4,'Compras':3,'Portafolio':2,'Financiero':1,'Recursos Humanos':0}};
+const inc=p=>!OUT.includes(p.t)&&(p.i in S.in?S.in[p.i]:p.s!=='n');
+const won=()=>new Set(S.wins.map(w=>w.p));
+const poolObj=()=>D.pools.find(x=>x.id===pool);
+const winsIn=()=>S.wins.filter(w=>w.pool===pool);
+const left=()=>{const st=poolObj().stock.slice();winsIn().forEach(w=>st[w.g]--);return st};
+const teamsOf=()=>[...new Set(P.filter(p=>p.pool===pool&&!OUT.includes(p.t)).map(p=>p.t))];
+function quotas(){
+ const st=poolObj().stock.reduce((a,b)=>a+b,0);
+ const ts=teamsOf().map(t=>({t,c:P.filter(p=>p.pool===pool&&p.t===t&&inc(p)).length}));
+ const tot=ts.reduce((a,b)=>a+b.c,0)||1;
+ const F=FIX[pool];
+ if(F)ts.forEach(x=>x.q=Math.min(x.c,F[x.t]??0));
+ else{ts.forEach(x=>{const e=x.c*st/tot;x.q=Math.min(x.c,Math.floor(e));x.r=e-x.q});
+ let rest=st-ts.reduce((a,b)=>a+b.q,0);
+ [...ts].sort((a,b)=>b.r-a.r).forEach(x=>{if(rest>0&&x.q<x.c){x.q++;rest--}})}
+ const W=winsIn();ts.forEach(x=>x.w=W.filter(w=>P[w.p].t===x.t).length);
+ return ts;
+}
+function elig(team){const w=won(),open=new Set(quotas().filter(x=>x.w<x.q).map(x=>x.t));return P.filter(p=>p.pool===pool&&inc(p)&&!w.has(p.i)&&(team?p.t===team:open.has(p.t)))}
+function save(){
+ S.ts=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(art){clearTimeout(timer);timer=setTimeout(pub,2500);$('save').textContent='Guardando…'}
+}
+async function pub(){
+ if(pending||busy){timer=setTimeout(pub,2000);return}
+ const html=SRC.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+JSON.stringify(S).replace(/</g,'\\u003c')+b);
+ try{await art.publish(html);$('save').textContent='Resultados guardados en la página.'}
+ catch(e){$('save').textContent='No se pudo guardar en la página; quedan en este navegador.'}
+}
+function renderPools(){
+ $('pools').innerHTML=D.pools.map(x=>`<button aria-pressed="${x.id===pool}" data-p="${x.id}">${esc(x.short)}</button>`).join('');
+}
+function renderCtl(){
+ const q=quotas(),cur=$('team').value;
+ $('team').innerHTML='<option value="">Todos los equipos de la unidad</option>'+q.map(x=>`<option value="${esc(x.t)}">${esc(x.t)} · ${x.w}/${x.q} regalos</option>`).join('');
+ if(q.some(x=>x.t===cur))$('team').value=cur;
+ const L=left(),g=$('gift').value;
+ $('gift').innerHTML='<option value="">Al azar</option>'+D.gifts.map((n,i)=>`<option value="${i}"${L[i]<1?' disabled':''}>${esc(n)} · quedan ${L[i]}</option>`).join('');
+ if(g!==''&&L[+g]>0)$('gift').value=g;
+ const tl=L.reduce((a,b)=>a+b,0),team=$('team').value,tq=q.find(x=>x.t===team);
+ $('nLeft').textContent=tl;$('nDone').textContent=winsIn().length;$('nPeople').textContent=elig('').length;
+ let why='';
+ if(tl<1)why='Ya se entregaron todos los regalos de esta unidad';
+ else if(!team&&q.every(x=>x.w>=x.q))why='Todos los equipos completaron su cupo';
+ else if(!elig(team).length)why='No quedan participantes'+(team?' en este equipo':'');
+ else if(tq&&!tq.q)why='Este equipo no tiene regalos asignados';
+ else if(tq&&tq.w>=tq.q)why='Este equipo ya completó su cupo';
+ $('go').disabled=!!why||busy||!!pending;
+ if(!pending&&!busy){$('meta').textContent=why||'Elige el equipo y el regalo, y presiona Rifar'}
+}
+function renderStock(){
+ const L=left(),st=poolObj().stock;
+ $('stock').innerHTML=D.gifts.map((n,i)=>`<div class="row${L[i]?'':' zero'}"><span>${esc(n)}</span><span class="t"><i class="${L[i]?'':'full'}" style="width:${(st[i]-L[i])/st[i]*100}%"></i></span><span class="n">${st[i]-L[i]} de ${st[i]}</span></div>`).join('');
+ const tot=st.reduce((a,b)=>a+b,0);
+ $('stockNote').textContent=`${poolObj().name}: ${tot} regalos en total. Barra y cifra muestran lo entregado.`;
+ $('teams').innerHTML=quotas().sort((a,b)=>b.q-a.q).map(x=>`<div class="row"><span>${esc(x.t)}</span><span class="t"><i class="${x.w>=x.q&&x.q?'full':''}" style="width:${x.q?x.w/x.q*100:0}%"></i></span><span class="n">${x.w} de ${x.q}</span></div>`).join('');
+}
+function renderRes(){
+ const W=S.wins.map((w,k)=>({...w,k})).filter(w=>w.pool===pool).reverse();
+ $('resEmpty').hidden=W.length>0;$('res').hidden=!W.length;
+ $('resb').innerHTML=W.map((w,j)=>`<tr><td>${W.length-j}</td><td>${esc(P[w.p].n)}</td><td>${esc(P[w.p].t)}</td><td>${esc(D.gifts[w.g])}</td><td><button class="ghost x" data-k="${w.k}" aria-label="Anular ganador">Anular</button></td></tr>`).join('');
+}
+function renderPeople(){
+ const q=$('q').value.trim().toLowerCase(),w=won();
+ const ts=teamsOf();
+ $('plist').innerHTML=ts.map(t=>{
+  const ps=P.filter(p=>p.pool===pool&&p.t===t&&(!q||p.n.toLowerCase().includes(q)));
+  if(!ps.length)return'';
+  return`<h3>${esc(t)}</h3>`+ps.map(p=>`<label class="${w.has(p.i)?'won':''}"><input type="checkbox" data-i="${p.i}"${inc(p)?' checked':''}${w.has(p.i)?' disabled':''}>${esc(p.n)}${p.s==='n'?' <small>(dijo que no iba)</small>':p.s==='p'?' <small>(sin respuesta)</small>':''}</label>`).join('');
+ }).join('')||'<p class="note">Nadie coincide con la búsqueda.</p>';
+}
+function all(){renderPools();renderCtl();renderStock();renderRes();renderPeople()}
+function show(p,g){
+ $('name').classList.remove('spin');$('name').textContent=P[p].n;$('meta').textContent=P[p].t;
+ $('pname').textContent=D.gifts[g];$('prize').hidden=false;$('acts').hidden=false;$('tag').textContent='¡Ganador!';
+}
+function draw(fixedG){
+ const team=$('team').value,E=elig(team),L=left();
+ if(!E.length)return renderCtl();
+ let g=fixedG;
+ if(g==null){const sel=$('gift').value;if(sel!==''&&L[+sel]>0)g=+sel;else{const units=[];L.forEach((c,i)=>{for(let k=0;k<c;k++)units.push(i)});if(!units.length)return renderCtl();g=units[rnd(units.length)]}}
+ const p=E[rnd(E.length)].i;
+ busy=true;$('acts').hidden=true;$('prize').hidden=true;$('tag').textContent='Rifando…';$('meta').textContent=team||poolObj().name;$('name').classList.add('spin');renderCtl();
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let n=0;const steps=red?1:26;
+ const tick=()=>{
+  n++;
+  if(n<steps){$('name').textContent=E[rnd(E.length)].n;setTimeout(tick,40+n*n/4)}
+  else{busy=false;pending={p,g};show(p,g);renderCtl()}
+ };tick();
+}
+$('pools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy||pending)return;pool=b.dataset.p;$('team').value='';$('gift').value='';reset0();all()});
+function reset0(){$('name').textContent='¿Quién se lo lleva?';$('tag').textContent='Listos para rifar';$('prize').hidden=true;$('acts').hidden=true}
+$('team').addEventListener('change',renderCtl);$('gift').addEventListener('change',renderCtl);
+$('go').addEventListener('click',()=>draw());
+$('yes').addEventListener('click',()=>{if(!pending)return;const h=new Date();S.wins.push({p:pending.p,g:pending.g,pool,t:h.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})});pending=null;$('acts').hidden=true;$('tag').textContent='Entregado';save();all()});
+$('away').addEventListener('click',()=>{if(!pending)return;const g=pending.g;S.in[pending.p]=false;pending=null;save();renderPeople();draw(g)});
+$('resb').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.wins.splice(+b.dataset.k,1);save();all()});
+$('plist').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c)return;S.in[c.dataset.i]=c.checked;save();renderCtl();renderStock()});
+$('q').addEventListener('input',renderPeople);
+const csv=()=>{const rows=[['Unidad','Nombre','Equipo','Regalo','Hora']].concat(S.wins.map(w=>[D.pools.find(x=>x.id===w.pool).short,P[w.p].n,P[w.p].t,D.gifts[w.g],w.t]));return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')};
+$('copy').addEventListener('click',async()=>{const txt=S.wins.map(w=>[D.pools.find(x=>x.id===w.pool).short,P[w.p].n,P[w.p].t,D.gifts[w.g]].join('\t')).join('\n');try{await navigator.clipboard.writeText(txt||'Sin ganadores');$('copy').textContent='Copiada'}catch(e){$('copy').textContent='No se pudo copiar'}setTimeout(()=>$('copy').textContent='Copiar lista',2000)});
+$('dl').addEventListener('click',async()=>{try{await dl.save({filename:'ganadores-rifa-2026.csv',data:'﻿'+csv()})}catch(e){}});
+$('reset').addEventListener('click',()=>{$('dlgT').textContent=`¿Reiniciar la rifa de ${poolObj().short}? Se borran sus ${winsIn().length} ganadores y los regalos vuelven al inventario.`;$('dlg').hidden=false;$('dlgNo').focus()});
+$('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true});
+$('dlgYes').addEventListener('click',()=>{S.wins=S.wins.filter(w=>w.pool!==pool);$('dlg').hidden=true;pending=null;reset0();save();all()});
+all();
+window.claude?.use?.('artifact').then(a=>{if(a){art=a;$('save').textContent='Los resultados se guardan en la página y los ve quien la abra.'}}).catch(()=>{});
+window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('dl').hidden=false}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
